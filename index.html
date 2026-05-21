@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logic Garden Pro 🌸</title>
+    <script src="https://tailwindcss.com"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            border-radius: 60px;
+            border: 2px solid white;
+            box-shadow: 0 40px 100px rgba(225, 29, 72, 0.15);
+            display: flex;
+            width: 1000px;
+            height: 780px;
+            overflow: hidden;
+        }
+
+        .cursive { font-family: 'Dancing Script', cursive; }
+
+        .sidebar {
+            width: 260px;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 40px 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .gate-btn {
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 13px;
+            color: #be123c;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .gate-btn.active {
+            background: #fb7185;
+            color: white;
+            box-shadow: 0 8px 15px rgba(251, 113, 133, 0.3);
+        }
+
+        .game-btn {
+            margin-top: auto;
+            background: linear-gradient(to right, #f472b6, #fb7185);
+            color: white;
+            padding: 15px;
+            border-radius: 25px;
+            font-weight: 800;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(244, 114, 182, 0.3);
+            transition: all 0.3s;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .interaction-zone {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .input-box {
+            width: 90px;
+            height: 110px;
+            background: white;
+            border-radius: 30px;
+            border: 2px solid #fff1f2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .input-box.active { border-color: #fb7185; background: #fff1f2; transform: translateY(-5px); }
+        .binary-num { font-size: 40px; font-weight: 800; color: #fda4af; }
+        .active .binary-num { color: #e11d48; }
+
+        .lamp-socket {
+            width: 140px; height: 140px;
+            background: white; border-radius: 45px;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid #fecdd3;
+            margin-bottom: 15px;
+        }
+
+        .bulb {
+            width: 70px; height: 95px;
+            background: #f1f5f9; border-radius: 50% 50% 40% 40%;
+            position: relative; border: 2px solid #e2e8f0;
+            transition: all 0.4s ease;
+        }
+
+        .bulb-on {
+            background: var(--glow) !important;
+            box-shadow: 0 0 60px 10px var(--glow);
+            border-color: white;
+        }
+
+        .color-petals { display: flex; gap: 8px; }
+        .petal {
+            width: 20px; height: 20px;
+            border-radius: 50% 50% 0 50%;
+            transform: rotate(45deg);
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 2px solid white;
+        }
+        .petal:hover { transform: rotate(45deg) scale(1.2); }
+
+        .truth-table {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            border: 1px solid #fecdd3;
+            font-size: 13px;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #fff1f2;
+            color: #fda4af;
+        }
+
+        .table-header { font-weight: 800; background: #fff1f2; color: #be123c; }
+        .row-active { background: #fb7185 !important; color: white !important; font-weight: 800; }
+    </style>
+</head>
+<body>
+
+    <div class="glass-card">
+        <aside class="sidebar">
+            <h2 class="cursive text-4xl text-rose-500 mb-8 text-center">Menu 🎀</h2>
+            <button onclick="set('AND')" id="g-AND" class="gate-btn active">Porta AND 🌸</button>
+            <button onclick="set('OR')" id="g-OR" class="gate-btn">Porta OR 🌸</button>
+            <button onclick="set('XOR')" id="g-XOR" class="gate-btn">Porta XOR 🌸</button>
+            <button onclick="set('NAND')" id="g-NAND" class="gate-btn">Porta NAND 🌸</button>
+            <button onclick="set('NOR')" id="g-NOR" class="gate-btn">Porta NOR 🌸</button>
+            
+            <a href="jogo.html" class="game-btn cursive text-xl block no-underline">Modo Jogo ✨</a>
+
+        </aside>
+
+        <main class="main-content">
+            <div class="text-center">
+                <h1 id="title" class="cursive text-7xl text-rose-600">Porta AND</h1>
+                <p id="desc" class="text-rose-400 mt-4 font-medium italic text-lg"></p>
+            </div>
+
+            <div class="interaction-zone">
+                <div class="flex gap-4">
+                    <div onclick="toggle(1)" id="box1" class="input-box">
+                        <span id="v1" class="binary-num">0</span>
+                        <span class="text-[9px] font-bold text-rose-300 uppercase tracking-widest">Input A</span>
+                    </div>
+                    <div onclick="toggle(2)" id="box2" class="input-box">
+                        <span id="v2" class="binary-num">0</span>
+                        <span class="text-[9px] font-bold text-rose-300 uppercase tracking-widest">Input B</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center gap-4">
+                    <div class="lamp-socket">
+                        <div id="bulb" class="bulb"></div>
+                    </div>
+                    <div class="color-petals">
+                        <div class="petal" style="background: #fb7185;" onclick="changeColor('#fb7185')"></div>
+                        <div class="petal" style="background: #c084fc;" onclick="changeColor('#c084fc')"></div>
+                        <div class="petal" style="background: #60a5fa;" onclick="changeColor('#60a5fa')"></div>
+                        <div class="petal" style="background: #4ade80;" onclick="changeColor('#4ade80')"></div>
+                        <div class="petal" style="background: #facc15;" onclick="changeColor('#facc15')"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full flex flex-col items-center mb-8">
+                <div class="truth-table">
+                    <div class="table-row table-header">
+                        <span>A</span><span>B</span><span>SAÍDA</span>
+                    </div>
+                    <div class="table-row" id="row-0-0"><span>0</span><span>0</span><span class="res">0</span></div>
+                    <div class="table-row" id="row-0-1"><span>0</span><span>1</span><span class="res">0</span></div>
+                    <div class="table-row" id="row-1-0"><span>1</span><span>0</span><span class="res">0</span></div>
+                    <div class="table-row" id="row-1-1"><span>1</span><span>1</span><span class="res">1</span></div>
+                </div>
+            </div>
+
+            <footer class="cursive text-3xl text-rose-300 mb-2">Logic Garden 🌸</footer>
+        </main>
+    </div>
+
+    <script>
+        let a = false, b = false, gate = 'AND', currentColor = '#fb7185';
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        const info = {
+            AND: { t: 'Porta AND', d: 'Um laço entre dois sonhos... 🎀', logic: (x,y) => x && y },
+            OR: { t: 'Porta OR', d: 'Basta uma pétala brilhar para florescer... 🌸', logic: (x,y) => x || y },
+            XOR: { t: 'Porta XOR', d: 'O brilho surge apenas na doce diferença... ✨', logic: (x,y) => x !== y },
+            NAND: { t: 'Porta NAND', d: 'A luz se apaga quando tudo está cheio... 🎀', logic: (x,y) => !(x && y) },
+            NOR: { t: 'Porta NOR', d: 'A paz do brilho só vem no silêncio do zero... 🌸', logic: (x,y) => !(x || y) }
+        };
+
+        function playSound(freq, type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        function toggle(n) {
+            if(n===1) a = !a; else b = !b;
+            playSound(n === 1 ? 440 : 520, 'sine');
+            document.getElementById(`box${n}`).classList.toggle('active');
+            document.getElementById(`v${n}`).innerText = (n===1?a:b) ? "1" : "0";
+            draw();
+        }
+
+        function set(g) {
+            gate = g;
+            playSound(300, 'triangle');
+            document.querySelectorAll('.gate-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`g-${g}`).classList.add('active');
+            draw();
+        }
+
+        function changeColor(c) { currentColor = c; playSound(600, 'sine'); draw(); }
+
+        function draw() {
+            const bulb = document.getElementById('bulb');
+            const on = info[gate].logic(a, b);
+
+            bulb.style.setProperty('--glow', currentColor);
+            if(on) {
+                if(!bulb.classList.contains('bulb-on')) playSound(880, 'sine');
+                bulb.classList.add('bulb-on');
+            } else {
+                bulb.classList.remove('bulb-on');
+            }
+
+            document.getElementById('title').innerText = info[gate].t;
+            document.getElementById('desc').innerText = info[gate].d;
+
+            const states = [[0,0], [0,1], [1,0], [1,1]];
+            states.forEach(([s1, s2]) => {
+                const row = document.getElementById(`row-${s1}-${s2}`);
+                const result = info[gate].logic(s1 === 1, s2 === 1);
+                row.querySelector('.res').innerText = result ? "1" : "0";
+                
+                if(s1 === (a?1:0) && s2 === (b?1:0)) row.classList.add('row-active');
+                else row.classList.remove('row-active');
+            });
+        }
+        draw();
+    </script>
+</body>
+</html>
